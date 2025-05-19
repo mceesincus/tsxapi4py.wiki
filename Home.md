@@ -1225,12 +1225,6 @@ Tests are located in tests/. Pytest is used.
 From the topstep_data_suite root directory:
 
 pytest
-IGNORE_WHEN_COPYING_START
-content_copy
-download
-Use code with caution.
-Bash
-IGNORE_WHEN_COPYING_END
 
 tests/conftest.py includes a fixture to ensure src/ is in sys.path.
 
