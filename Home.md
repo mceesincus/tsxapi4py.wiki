@@ -768,12 +768,6 @@ Response (Success):
   "errorCode": 0,
   "errorMessage": null
 }
-IGNORE_WHEN_COPYING_START
-content_copy
-download
-Use code with caution.
-Json
-IGNORE_WHEN_COPYING_END
 
 tsxapipy Usage: api_client.cancel_order(account_id, order_id) or via OrderPlacer.cancel_order(order_id).
 
