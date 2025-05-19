@@ -238,12 +238,6 @@ from tsxapipy.api import APIClient
 #     token_acquired_at=acquired_at_utc
 # )
 # logging.info("APIClient initialized.")
-IGNORE_WHEN_COPYING_START
-content_copy
-download
-Use code with caution.
-Python
-IGNORE_WHEN_COPYING_END
 
 The APIClient requires the initial token and its acquisition time.
 
@@ -271,12 +265,6 @@ The APIClient provides methods for various API endpoints. For example:
 # contract_info = api_client.search_contract_by_id("CON.F.US.NQ.M25") # Example ID
 # if contract_info:
 #     logging.info(f"Contract Info: {contract_info[0]}")
-IGNORE_WHEN_COPYING_START
-content_copy
-download
-Use code with caution.
-Python
-IGNORE_WHEN_COPYING_END
 
 Refer to the HTTP API Endpoint Reference for a list of available methods and their corresponding API calls.
 
@@ -317,13 +305,6 @@ Connects to MARKET_HUB_URL (from config.py).
 # )
 # market_stream.start()
 # # ... keep alive, then market_stream.stop() ...
-IGNORE_WHEN_COPYING_START
-content_copy
-download
-Use code with caution.
-Python
-IGNORE_WHEN_COPYING_END
-UserHubStream (User Hub)
 
 Connects to USER_HUB_URL (from config.py). Renamed from OrderStream (Changelog v0.2.0).
 
@@ -351,12 +332,7 @@ Connects to USER_HUB_URL (from config.py). Renamed from OrderStream (Changelog v
 #     )
 #     user_stream.start()
 #     # ... keep alive, then user_stream.stop() ...
-IGNORE_WHEN_COPYING_START
-content_copy
-download
-Use code with caution.
-Python
-IGNORE_WHEN_COPYING_END
+
 Token Refresh for Streams
 
 Both DataStream and UserHubStream now accept an APIClient instance in their constructor.
@@ -391,12 +367,7 @@ Requires an APIClient instance. (Changelog v0.2.0)
 #     fetch_days_if_new=90
 # )
 # updater.update_data()
-IGNORE_WHEN_COPYING_START
-content_copy
-download
-Use code with caution.
-Python
-IGNORE_WHEN_COPYING_END
+
 Parquet Handling
 
 Modules like historical.parquet_handler provide functions (get_last_timestamp_from_parquet, append_bars_to_parquet) for efficient I/O with Parquet files using pandas and pyarrow.
@@ -433,12 +404,7 @@ Includes get_order_details for polling order status.
 #     logging.info(f"Market buy order placed, ID: {order_id}")
 # else:
 #     logging.error("Failed to place market buy order.")
-IGNORE_WHEN_COPYING_START
-content_copy
-download
-Use code with caution.
-Python
-IGNORE_WHEN_COPYING_END
+
 Order Types & Sides
 
 Constants are defined in trading.order_handler (e.g., ORDER_TYPES_MAP, ORDER_SIDES_MAP) to map user-friendly strings to API integer codes.
@@ -500,12 +466,7 @@ Always wrap library calls in try...except blocks.
 #     logging.error(f"Config error: {e}")
 # except Exception as e:
 #     logging.error(f"Unexpected error: {e}")
-IGNORE_WHEN_COPYING_START
-content_copy
-download
-Use code with caution.
-Python
-IGNORE_WHEN_COPYING_END
+
 3.8. Configuration Management (config.py)
 
 Loads settings from a .env file at the project root.
@@ -548,12 +509,6 @@ Response (Success):
   "errorCode": 0,
   "errorMessage": null
 }
-IGNORE_WHEN_COPYING_START
-content_copy
-download
-Use code with caution.
-Json
-IGNORE_WHEN_COPYING_END
 
 tsxapipy Usage:
 
@@ -603,12 +558,6 @@ Response (Success - typical):
   "errorMessage": null,
   "newToken": "potentially_new_token_or_null" // Field name hypothetical
 }
-IGNORE_WHEN_COPYING_START
-content_copy
-download
-Use code with caution.
-Json
-IGNORE_WHEN_COPYING_END
 
 tsxapipy Usage:
 
@@ -643,12 +592,6 @@ Response (Success):
   "errorCode": 0,
   "errorMessage": null
 }
-IGNORE_WHEN_COPYING_START
-content_copy
-download
-Use code with caution.
-Json
-IGNORE_WHEN_COPYING_END
 
 tsxapipy Usage: api_client.get_accounts(only_active=True)
 
@@ -684,12 +627,6 @@ Response (Success):
   "errorCode": 0,
   "errorMessage": null
 }
-IGNORE_WHEN_COPYING_START
-content_copy
-download
-Use code with caution.
-Json
-IGNORE_WHEN_COPYING_END
 
 tsxapipy Usage: api_client.search_contracts(search_text="NQ", live=False)
 
@@ -722,12 +659,6 @@ Response (Success): (Similar to above, but usually a single contract in the list
   "errorCode": 0,
   "errorMessage": null
 }
-IGNORE_WHEN_COPYING_START
-content_copy
-download
-Use code with caution.
-Json
-IGNORE_WHEN_COPYING_END
 
 tsxapipy Usage: api_client.search_contract_by_id(contract_id="CON.F.US.ENQ.H25")
 
@@ -769,12 +700,6 @@ Response (Success):
   "errorCode": 0,
   "errorMessage": null
 }
-IGNORE_WHEN_COPYING_START
-content_copy
-download
-Use code with caution.
-Json
-IGNORE_WHEN_COPYING_END
 
 Note: API returns newest bars first. APIClient.get_historical_bars reverses this to oldest first.
 
@@ -819,12 +744,6 @@ Response (Success):
   "errorCode": 0,
   "errorMessage": null
 }
-IGNORE_WHEN_COPYING_START
-content_copy
-download
-Use code with caution.
-Json
-IGNORE_WHEN_COPYING_END
 
 tsxapipy Usage: api_client.place_order(order_details_dict) or via OrderPlacer methods.
 
@@ -887,12 +806,6 @@ Response (Success):
   "errorCode": 0,
   "errorMessage": null
 }
-IGNORE_WHEN_COPYING_START
-content_copy
-download
-Use code with caution.
-Json
-IGNORE_WHEN_COPYING_END
 
 tsxapipy Usage: api_client.modify_order(modification_details_dict) or via OrderPlacer.modify_order(...).
 
@@ -928,12 +841,6 @@ Response (Success):
   "errorCode": 0,
   "errorMessage": null
 }
-IGNORE_WHEN_COPYING_START
-content_copy
-download
-Use code with caution.
-Json
-IGNORE_WHEN_COPYING_END
 
 tsxapipy Usage: api_client.search_orders(account_id, start_timestamp_iso, end_timestamp_iso=None)
 
@@ -1002,12 +909,6 @@ Response (Success):
   "errorCode": 0,
   "errorMessage": null
 }
-IGNORE_WHEN_COPYING_START
-content_copy
-download
-Use code with caution.
-Json
-IGNORE_WHEN_COPYING_END
 
 tsxapipy Usage: api_client.search_open_positions(account_id)
 
@@ -1043,12 +944,6 @@ Response (Success):
   "errorCode": 0,
   "errorMessage": null
 }
-IGNORE_WHEN_COPYING_START
-content_copy
-download
-Use code with caution.
-Json
-IGNORE_WHEN_COPYING_END
 
 tsxapipy Usage: api_client.search_trades(account_id, start_timestamp_iso, end_timestamp_iso=None)
 
@@ -1176,12 +1071,6 @@ Navigate to the topstep_data_suite root directory. Ensure your virtual environme
 python scripts/<script_name.py> [arguments]
 # Example:
 # python scripts/fetch_historical_cli.py --symbol_root NQ --api_period 1min
-IGNORE_WHEN_COPYING_START
-content_copy
-download
-Use code with caution.
-Bash
-IGNORE_WHEN_COPYING_END
 
 Use --help for each script's specific arguments.
 
@@ -1213,11 +1102,7 @@ topstep_data_suite/
 ├── README.md
 ├── CHANGELOG.md
 └── LICENSE
-IGNORE_WHEN_COPYING_START
-content_copy
-download
-Use code with caution.
-IGNORE_WHEN_COPYING_END
+
 8. Development and Testing
 Running Tests
 
