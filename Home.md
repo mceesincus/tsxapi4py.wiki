@@ -1,141 +1,69 @@
-# tsxapipy Wiki
+# tsxapipy Library Wiki
 
-**Version:** 0.4.0
-**Last Updated:** (Based on latest file modifications - 2025-05-19)
+**Version:** 0.5.0 (Pydantic Integration & Stream Stability Refactor)
 
-Welcome to the wiki for `tsxapipy`, a Python library designed for interacting with the TopStep Trading API (also referred to as ProjectX). This suite provides a comprehensive toolkit for traders and developers.
+## Overview
 
----
+`tsxapipy` is a Python library designed for interacting with the TopStep (also referred to as ProjectX in some API documentation contexts) trading API. It provides a comprehensive toolkit for developers and traders looking to:
 
-## Table of Contents
+*   Programmatically manage TopStep accounts.
+*   Fetch contract information and historical market data.
+*   Execute and manage orders.
+*   Stream real-time market data and user-specific account/trade updates.
+*   Build custom trading applications and automated strategies.
 
-1.  [Overview](#1-overview)
-    *   [Core Features](#core-features)
-2.  [Getting Started](#2-getting-started)
-    *   [Prerequisites](#prerequisites)
-    *   [Installation](#installation)
-    *   [Configuration (`.env` file)](#configuration-env-file)
-3.  [Core Library Components & Usage](#3-core-library-components--usage)
-    *   [3.1. Authentication (`auth.py`)](#31-authentication-authpy)
-    *   [3.2. `APIClient` (HTTP REST API Interaction)](#32-apiclient-http-rest-api-interaction)
-        *   [Initialization](#initialization)
-        *   [Token Management & Revalidation](#token-management--revalidation)
-        *   [Making Requests](#making-requests)
-    *   [3.3. Real-Time Data Streaming (`real_time/`)](#33-real-time-data-streaming-real_time)
-        *   [Overview of SignalR Hubs](#overview-of-signalr-hubs)
-        *   [`DataStream` (Market Hub)](#datastream-market-hub)
-        *   [`UserHubStream` (User Hub)](#userhubstream-user-hub)
-        *   [Token Refresh for Streams](#token-refresh-for-streams)
-    *   [3.4. Historical Data (`historical/`)](#34-historical-data-historical)
-        *   [`HistoricalDataUpdater`](#historicaldataupdater)
-        *   [Parquet Handling](#parquet-handling)
-        *   [Gap Detection](#gap-detection)
-    *   [3.5. Trading Utilities (`trading/`)](#35-trading-utilities-trading)
-        *   [`OrderPlacer`](#orderplacer)
-        *   [Order Types & Sides](#order-types--sides)
-        *   [Order Statuses](#order-statuses)
-        *   [Technical Indicators](#technical-indicators)
-        *   [Trading Logic](#trading-logic)
-    *   [3.6. Contract Utilities (`api/contract_utils.py`)](#36-contract-utilities-apicontract_utilspy)
-    *   [3.7. Error Handling & Custom Exceptions (`api/exceptions.py`)](#37-error-handling--custom-exceptions-apiexceptionspy)
-    *   [3.8. Configuration Management (`config.py`)](#38-configuration-management-configpy)
-4.  [HTTP API Endpoint Reference](#4-http-api-endpoint-reference)
-    *   [4.1. Authentication Endpoints](#41-authentication-endpoints)
-        *   [Login with API Key (`/api/Auth/loginKey`)](#login-with-api-key-apiauthloginkey)
-        *   [Login for Authorized Application (`/api/Auth/loginApp`)](#login-for-authorized-application-apiauthloginapp)
-        *   [Validate Session (`/api/Auth/validate`)](#validate-session-apiauthvalidate)
-    *   [4.2. Account Endpoints](#42-account-endpoints)
-        *   [Search for Account (`/api/Account/search`)](#search-for-account-apiaccountsearch)
-    *   [4.3. Contract Endpoints](#43-contract-endpoints)
-        *   [Search for Contracts (`/api/Contract/search`)](#search-for-contracts-apicontractsearch)
-        *   [Search for Contract by ID (`/api/Contract/searchById`)](#search-for-contract-by-id-apicontractsearchbyid)
-    *   [4.4. History Endpoints](#44-history-endpoints)
-        *   [Retrieve Bars (`/api/History/retrieveBars`)](#retrieve-bars-apihistoryretrievebars)
-    *   [4.5. Order Endpoints](#45-order-endpoints)
-        *   [Place an Order (`/api/Order/place`)](#place-an-order-apiorderplace)
-        *   [Cancel an Order (`/api/Order/cancel`)](#cancel-an-order-apiordercancel)
-        *   [Modify an Order (`/api/Order/modify`)](#modify-an-order-apiordermodify)
-        *   [Search for Orders (`/api/Order/search`)](#search-for-orders-apiordersearch)
-    *   [4.6. Position Endpoints](#46-position-endpoints)
-        *   [Close Contract Position (`/api/Position/closeContract`)](#close-contract-position-apipositionclosecontract)
-        *   [Partially Close Contract Position (`/api/Position/partialCloseContract`)](#partially-close-contract-position-apipositionpartialclosecontract)
-        *   [Search for Open Positions (`/api/Position/searchOpen`)](#search-for-open-positions-apipositionsearchopen)
-    *   [4.7. Trade Endpoints](#47-trade-endpoints)
-        *   [Search for Trades (`/api/Trade/search`)](#search-for-trades-apitradeysearch)
-5.  [Real-Time API (SignalR) Reference](#5-real-time-api-signalr-reference)
-    *   [5.1. Connection URLs](#51-connection-urls)
-    *   [5.2. What is SignalR?](#52-what-is-signalr)
-    *   [5.3. User Hub (`/hubs/user`)](#53-user-hub-hubsuser)
-        *   [Connection Setup](#connection-setup)
-        *   [Subscribing to Events](#subscribing-to-events)
-        *   [Unsubscribing from Events](#unsubscribing-from-events)
-        *   [Event Handlers (Callbacks)](#event-handlers-callbacks)
-    *   [5.4. Market Hub (`/hubs/market`)](#54-market-hub-hubsmarket)
-        *   [Connection Setup](#connection-setup-1)
-        *   [Subscribing to Events](#subscribing-to-events-1)
-        *   [Unsubscribing from Events](#unsubscribing-from-events-1)
-        *   [Event Handlers (Callbacks)](#event-handlers-callbacks-1)
-6.  [CLI Scripts (`scripts/`)](#6-cli-scripts-scripts)
-7.  [Project Structure](#7-project-structure)
-8.  [Development and Testing](#8-development-and-testing)
-    *   [Running Tests](#running-tests)
-    *   [Linters/Formatters](#lintersformatters)
-9.  [Contributing](#9-contributing)
-10. [Changelog](#10-changelog)
-11. [License](#11-license)
+This version (0.5.0) marks a significant refactor, primarily integrating **Pydantic V2** for robust request payload construction and response parsing/validation across all core API interactions. This enhances data integrity and the developer experience when working with API data.
 
----
+## Core Features
 
-## 1. Overview
+*   **Pydantic-Driven API Client (`APIClient`):**
+    *   All public methods utilize Pydantic models (from `tsxapipy.api.schemas`) for:
+        *   Constructing request payloads.
+        *   Parsing, validating, and returning API responses as Pydantic model instances.
+    *   Raises `APIResponseParsingError` on Pydantic validation failures (`pydantic.ValidationError`).
+*   **Authentication & Session Management:**
+    *   Flexible API Key-based authentication (`tsxapipy.auth.authenticate()`).
+    *   `APIClient` manages session tokens, including automatic re-validation and re-authentication.
+*   **Comprehensive REST API Coverage:**
+    *   **Accounts:** Retrieve account details and lists.
+    *   **Contracts:** Search for contracts by text or ID.
+    *   **Historical Data:** Fetch historical bar data (OHLCV).
+    *   **Order Management:** Place, modify, and cancel orders. Search order history.
+    *   **Position Management:** Search open positions, close/partially close positions.
+    *   **Trade History:** Retrieve records of executed trades.
+*   **Real-Time Data Streaming (SignalR):**
+    *   `DataStream` for Market Hub (quotes, market trades, depth).
+    *   `UserHubStream` for User Hub (account updates, orders, positions, user trades).
+    *   **Token Management:** Streams require an `APIClient` instance for initialization. The application is responsible for calling `stream_instance.update_token(new_api_token)` if the `APIClient`'s token is refreshed. Streams use direct WebSocket connections with the token embedded in the URL (`skip_negotiation: True`).
+    *   **State Management:** Uses a shared `StreamConnectionState` enum for clear connection status tracking. `on_state_change_callback` provides string names of states.
+*   **Historical Data Pipeline (`tsxapipy.historical.updater.HistoricalDataUpdater`):**
+    *   Efficiently fetches, stores (in Parquet format), and updates historical bar data.
+    *   Includes gap-filling logic and daily contract determination.
+*   **Trading Utilities (`tsxapipy.trading.order_handler.OrderPlacer`):**
+    *   Higher-level class for simplified order management, using Pydantic models internally.
+*   **Configuration (`tsxapipy.config`):**
+    *   Supports `.env` files for credentials and settings.
+    *   Manages `LIVE`/`DEMO` environments.
+    *   Warns for missing global API Key/Username (authentication will fail if not provided programmatically).
+*   **Custom Exceptions (`tsxapipy.api.exceptions`):**
+    *   Specific exceptions for API errors, configuration issues, and Pydantic parsing failures.
+*   **Data Processing Pipeline (`tsxapipy.pipeline.DataManager`, `tsxapipy.pipeline.LiveCandleAggregator`):**
+    *   `LiveCandleAggregator` aggregates trades into candles and passes `pd.Series` to its callback.
+    *   `DataManager` orchestrates `APIClient`, `DataStream`, and `LiveCandleAggregator` instances (one per supported timeframe) to provide processed `pd.DataFrame` candle data, suitable for applications like charting.
 
-`tsxapipy` is designed for interacting with the TopStep (also referred to as ProjectX in some API documentation contexts) trading API. This suite provides a comprehensive toolkit for traders and developers looking to build automated trading strategies, perform data analysis, or manage their TopStep accounts programmatically.
+## Installation
 
-### Core Features
+1.  **Prerequisites:**
+    *   Python 3.8+
+    *   Git (for cloning the repository)
 
-(Summarized from `README.md` and `CHANGELOG.md`)
-
-*   **Robust Authentication & Session Management:**
-    *   Supports API key-based authentication.
-    *   Automatic Session Token Revalidation in `APIClient` for HTTP REST calls.
-*   **Comprehensive HTTP API Client (`APIClient`):**
-    *   Pythonic methods for most documented TopStep HTTP REST API endpoints.
-    *   Covers Account Management, Contract Information, Historical Data, Full Order Lifecycle, Position Management, and Trade History.
-*   **Real-Time Data Streaming (via SignalR):**
-    *   `DataStream` for Market Hub: Live quotes, trades, market depth.
-    *   `UserHubStream` for User Hub: Account status, order lifecycle events, position changes, personal trade executions.
-    *   Streams now use an `APIClient` instance for initial token acquisition and can be updated with new tokens if the APIClient's token refreshes.
-*   **Advanced Historical Data Management (`HistoricalDataUpdater`):**
-    *   Efficient fetching, Parquet storage, and updates for historical bar data.
-    *   Intelligent gap-filling logic.
-*   **Practical Trading Utilities & Examples:**
-    *   `OrderPlacer` for simplified order operations.
-    *   Basic technical indicators (SMA, EMA).
-    *   Example trading logic.
-*   **Enhanced Error Handling & Resilience:**
-    *   Custom exceptions for granular error identification.
-    *   Built-in retry mechanisms in `APIClient`.
-*   **Modular and Organized Design.**
-*   **Configuration Driven** (via `.env` files).
-*   **Command-Line Interface (CLI) Scripts** for common tasks and demonstrations.
-
----
-
-## 2. Getting Started
-
-### Prerequisites
-
-*   Python 3.8+
-*   Git (for cloning)
-
-### Installation
-
-1.  **Clone the Repository:**
+2.  **Clone the Repository:**
     ```bash
-    git clone <your-repository-url> topstep_data_suite
-    cd topstep_data_suite
+    git clone <your-repository-url> tsxapipy_project
+    cd tsxapipy_project
     ```
 
-2.  **Create and Activate a Virtual Environment (Recommended):**
+3.  **Create and Activate a Virtual Environment (Recommended):**
     ```bash
     python -m venv .venv
     # Windows PowerShell:
@@ -144,981 +72,448 @@ Welcome to the wiki for `tsxapipy`, a Python library designed for interacting wi
     source .venv/bin/activate
     ```
 
-3.  **Install Dependencies:**
+4.  **Install Dependencies:**
+    The library's dependencies are listed in `requirements.txt` at the project root.
     ```bash
     pip install -r requirements.txt
     ```
-    Ensure `requirements.txt` includes:
-    ```
-    requests
-    python-dotenv
-    pandas
-    pyarrow
-    pytz
-    signalrcore-async # Or the specific SignalR client library used. The library uses 'signalrcore'.
-    # For development:
-    # pytest
-    # flake8
-    # black
-    # mypy
+    If you are developing the library itself, install it in editable mode from the project root:
+    ```bash
+    pip install -e .
     ```
 
-### Configuration (`.env` file)
+## Configuration
 
-The library uses a `.env` file located in the project root (`topstep_data_suite/.env`) for sensitive credentials and settings.
+The library uses a `.env` file at the project root to manage API credentials and other settings.
 
-1.  **Copy the example:** `cp .env.example .env`
+1.  **Create `.env` file:**
+    Copy the provided `.env.example` to `.env` in the project root (e.g., `tsxapipy_project/.env`).
+
 2.  **Edit `.env`:**
-    ```env
-    # === Environment Selection ===
-    # TRADING_ENVIRONMENT can be "DEMO" or "LIVE". Defaults to "DEMO" if not set.
-    # This controls which set of API URLs are used from config.py.
+    ```dotenv
+    # == Environment: "LIVE" or "DEMO" (defaults to "DEMO" if not set) ==
     TRADING_ENVIRONMENT="DEMO"
 
-    # === Core API Credentials (Required for API Key Auth) ===
+    # == Core API Credentials (Required for API Key Auth) ==
     API_KEY="YOUR_TOPSTEP_API_KEY"
     USERNAME="YOUR_TOPSTEP_USERNAME"
 
-    # === Optional: Default values for scripts & library components ===
-    CONTRACT_ID="CON.F.US.NQ.H24" # Default contract for bot/market data tester
-    ACCOUNT_ID_TO_WATCH=""        # Default account ID for user hub watcher/trading bot
+    # == Optional: Default values for scripts & library components ==
+    # CONTRACT_ID="CON.F.US.NQ.M25" # Example
+    # ACCOUNT_ID_TO_WATCH=""       # Example (set your specific account ID)
 
-    # === Optional: For Authorized Application Auth (if you use this method, not primary for this lib) ===
-    # APP_PASSWORD="YOUR_APP_PASSWORD"
-    # APP_ID="YOUR_APP_ID"
-    # APP_VERIFY_KEY="YOUR_APP_VERIFY_KEY"
+    # == Optional: Token Management Settings (defaults are usually fine) ==
+    # TOKEN_EXPIRY_SAFETY_MARGIN_MINUTES="30"
+    # DEFAULT_TOKEN_LIFETIME_HOURS="23.5"
 
-    # === Optional: Token Management (defaults are generally fine) ===
-    # TOKEN_EXPIRY_SAFETY_MARGIN_MINUTES="30" # How early to try revalidating token
-    # DEFAULT_TOKEN_LIFETIME_HOURS="23.5"   # Assumed API token lifetime
-
-    # === Optional: API URL Overrides (only if TopStep changes them or for special environments) ===
-    # API_BASE_URL_OVERRIDE_ENV=""
-    # MARKET_HUB_URL_OVERRIDE_ENV=""
-    # USER_HUB_URL_OVERRIDE_ENV=""
+    # == Optional: API URL Overrides (only if absolutely necessary) ==
+    # API_BASE_URL_OVERRIDE_ENV="https://custom-gateway-api.yourdomain.com"
+    # MARKET_HUB_URL_OVERRIDE_ENV="https://custom-rtc.yourdomain.com/hubs/market"
+    # USER_HUB_URL_OVERRIDE_ENV="https://custom-rtc.yourdomain.com/hubs/user"
     ```
-    See [Configuration Management (`config.py`)](#38-configuration-management-configpy) for more details.
+    The library (`tsxapipy.config`) will load these. `API_KEY` and `USERNAME` are essential; warnings will be issued if they are missing, and authentication will fail unless they are provided programmatically.
 
----
+## Core Components & Usage
 
-## 3. Core Library Components & Usage
+### 1. Authentication
 
-### 3.1. Authentication (`auth.py`)
-
-The primary way to authenticate is using your `USERNAME` and `API_KEY`. The `tsxapipy.auth.authenticate()` function handles this:
+All interactions start with authentication. `tsxapipy.auth.authenticate()` handles this and returns a token string and its acquisition time.
 
 ```python
-from tsxapipy.auth import authenticate
-from tsxapipy.api.exceptions import AuthenticationError, ConfigurationError
 import logging
+from tsxapipy import authenticate, APIClient, ConfigurationError, AuthenticationError
+from tsxapipy.api.exceptions import APIResponseParsingError # If auth response is malformed
 
-logging.basicConfig(level=logging.INFO)
+# Basic logging setup for your application
+logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s [%(levelname)s]: %(message)s')
+logger = logging.getLogger("MyApp")
 
 try:
-    token_str, acquired_at_utc = authenticate()
-    logging.info(f"Successfully authenticated. Token acquired at: {acquired_at_utc}")
-    # Use token_str and acquired_at_utc to initialize APIClient
+    # Credentials can be passed directly:
+    # token_str, acquired_at_dt = authenticate(username="myuser", api_key="mykey")
+    # Or loaded from .env by default:
+    token_str, acquired_at_dt = authenticate()
+
+    logger.info(f"Authenticated successfully. Token acquired at: {acquired_at_dt.isoformat()}")
+
+    # Initialize APIClient with the token and acquisition time
+    api_client = APIClient(initial_token=token_str, token_acquired_at=acquired_at_dt)
+    logger.info("APIClient initialized.")
+
 except ConfigurationError as e:
-    logging.error(f"Configuration error: {e}")
+    logger.error(f"Configuration Error: {e}. Ensure API_KEY/USERNAME are set.")
 except AuthenticationError as e:
-    logging.error(f"Authentication failed: {e}")
+    logger.error(f"Authentication Failed: {e}")
+except APIResponseParsingError as e: # Could happen if auth response is malformed
+    logger.error(f"Auth Response Parsing Error: {e}. Raw response: {e.raw_response_text}")
+except Exception as e:
+    logger.error(f"Unexpected error during APIClient setup: {e}", exc_info=True)
 
+2. APIClient - Interacting with the REST API
 
-This function reads credentials from your .env file (via tsxapipy.config) and calls the /api/Auth/loginKey endpoint.
+The APIClient is the primary interface for all REST API calls. Its methods now construct Pydantic request models and return Pydantic response model instances, ensuring data validation.
 
-3.2. APIClient (HTTP REST API Interaction)
+# Assuming api_client is initialized as above
+from tsxapipy import api_schemas, APIError # Import schemas and base APIError
+from tsxapipy.api.exceptions import APIResponseParsingError # For specific parsing errors
+from typing import List # For type hinting
 
-tsxapipy.api.APIClient is the main class for all HTTP REST API calls.
+# Example: Get Active Accounts
+try:
+    active_accounts: List[api_schemas.Account] = api_client.get_accounts(only_active=True)
+    if active_accounts:
+        for account in active_accounts:
+            logger.info(f"Account ID: {account.id}, Name: {account.name}, Balance: {account.balance}")
+    else:
+        logger.info("No active accounts found.")
+except APIResponseParsingError as e_parse:
+    logger.error(f"Error parsing account response: {e_parse}. Raw data: {e_parse.raw_response_text}")
+except APIError as e_api: # Catch other API errors
+    logger.error(f"API Error getting accounts: {e_api}")
 
-Initialization
-from tsxapipy.api import APIClient
-# ... (after successful authentication) ...
-# api_client = APIClient(
-#     initial_token=token_str,
-#     token_acquired_at=acquired_at_utc
-# )
-# logging.info("APIClient initialized.")
+Key APIClient Methods (all return Pydantic models defined in tsxapipy.api.schemas):
 
-The APIClient requires the initial token and its acquisition time.
+Accounts:
 
-Token Management & Revalidation
+get_accounts(only_active: bool = True) -> List[api_schemas.Account]
 
-As per CHANGELOG.md (v0.2.0) and APIClient source:
+Contracts:
 
-Automatic Revalidation: APIClient checks for token expiry before most API calls.
+search_contracts(search_text: str, live: bool = False) -> List[api_schemas.Contract]
 
-Validation Path: It attempts to validate the token via /api/Auth/validate.
+search_contract_by_id(contract_id: str) -> List[api_schemas.Contract]
 
-Full Re-authentication: If validation fails or the token is near expiry (controlled by TOKEN_EXPIRY_SAFETY_MARGIN_MINUTES and DEFAULT_TOKEN_LIFETIME_HOURS from config.py), it performs a full re-authentication using USERNAME and API_KEY (also from config.py).
+Historical Data:
 
-Retry on 401: Retries an API call once if a 401 Unauthorized is received, after attempting re-authentication.
+get_historical_bars(contract_id: Union[str, int], start_time_iso: str, end_time_iso: str, unit: int, unit_number: int, limit: int, ...) -> api_schemas.HistoricalBarsResponse
+(The .bars attribute of the response is List[api_schemas.BarData])
 
-Making Requests
+Orders:
 
-The APIClient provides methods for various API endpoints. For example:
+place_order(order_payload_model: api_schemas.OrderBase) -> api_schemas.OrderPlacementResponse
 
-# accounts = api_client.get_accounts()
-# if accounts:
-#     for account in accounts:
-#         logging.info(f"Account: {account}")
+cancel_order(account_id: int, order_id: int) -> api_schemas.CancelOrderResponse
 
-# contract_info = api_client.search_contract_by_id("CON.F.US.NQ.M25") # Example ID
-# if contract_info:
-#     logging.info(f"Contract Info: {contract_info[0]}")
+modify_order(modification_request_model: api_schemas.ModifyOrderRequest) -> api_schemas.ModifyOrderResponse
 
-Refer to the HTTP API Endpoint Reference for a list of available methods and their corresponding API calls.
+search_orders(account_id: int, start_timestamp_iso: str, ...) -> List[api_schemas.OrderDetails]
 
-3.3. Real-Time Data Streaming (real_time/)
+Positions:
 
-tsxapipy provides classes for connecting to TopStep's SignalR hubs for real-time data.
+search_open_positions(account_id: int) -> List[api_schemas.Position]
 
-Overview of SignalR Hubs
+close_contract_position(account_id: int, contract_id: str) -> api_schemas.PositionManagementResponse
 
-Market Hub: For public market data (quotes, trades, depth). Accessed via DataStream.
+partial_close_contract_position(account_id: int, contract_id: str, size: int) -> api_schemas.PositionManagementResponse
 
-User Hub: For user-specific data (account updates, orders, positions, user trades). Accessed via UserHubStream.
+Trades:
 
-DataStream (Market Hub)
+search_trades(account_id: int, start_timestamp_iso: str, ...) -> List[api_schemas.Trade]
 
-Connects to MARKET_HUB_URL (from config.py).
+Refer to tsxapipy/api/schemas.py for the structure of all request and response Pydantic models.
 
-# from tsxapipy.real_time import DataStream
-# # ... (api_client initialized) ...
+3. Real-Time Data Streams (DataStream & UserHubStream)
 
-# def handle_market_trade(trade_data):
-#     logging.info(f"Market Trade: {trade_data}")
+Both DataStream (for market data) and UserHubStream (for user-specific data) connect via SignalR.
 
-# def handle_market_quote(quote_data):
-#     logging.info(f"Market Quote: {quote_data.get('bp')}/{quote_data.get('ap')}")
+Common Initialization & Token Management:
 
-# def handle_ds_state(state):
-#     logging.info(f"DataStream state: {state}")
+Both stream classes require an initialized APIClient instance in their constructor. They use this client to fetch their initial authentication token.
 
-# contract_to_stream = api_client.config.default_contract_id or "CON.F.US.NQ.M25"
+The token is embedded directly into the WebSocket connection URL (using skip_negotiation: True).
 
-# market_stream = DataStream(
-#     api_client=api_client, # DataStream uses APIClient for token
-#     contract_id_to_subscribe=contract_to_stream,
-#     on_quote_callback=handle_market_quote,
-#     on_trade_callback=handle_market_trade,
-#     on_state_change_callback=handle_ds_state
-# )
-# market_stream.start()
-# # ... keep alive, then market_stream.stop() ...
+Application Responsibility for Token Refresh: If the APIClient's session token is refreshed (e.g., due to its internal revalidation or explicit re-authentication), the application code must propagate this new token to active stream instances by:
 
-Connects to USER_HUB_URL (from config.py). Renamed from OrderStream (Changelog v0.2.0).
+Obtaining the latest token: new_token = api_client.current_token
 
-# from tsxapipy.real_time import UserHubStream
-# # ... (api_client initialized) ...
+Calling your_stream_instance.update_token(new_token)
+The update_token() method within the stream classes handles stopping the current connection, reconfiguring its URL with the new token, and restarting the stream.
 
-# account_id_to_monitor = api_client.config.default_account_id_to_watch
-# if not account_id_to_monitor:
-#     logging.error("No default account ID to watch for UserHubStream.")
-#     # Handle error or skip UserHubStream setup
+Connection State: Both streams use tsxapipy.real_time.StreamConnectionState (an Enum) to manage their connection status. The connection_status property returns the Enum instance. The on_state_change_callback receives the string name of the Enum state (e.g., "CONNECTED", "RECONNECTING_TOKEN").
 
-# def handle_user_order(order_data):
-#     logging.info(f"My Order Update: {order_data}")
+Example: DataStream (Market Data)
 
-# def handle_uhs_state(state):
-#     logging.info(f"UserHubStream state: {state}")
+from tsxapipy import DataStream, StreamConnectionState # Assuming api_client is initialized
 
-# if account_id_to_monitor:
-#     user_stream = UserHubStream(
-#         api_client=api_client, # UserHubStream uses APIClient for token
-#         account_id_to_watch=account_id_to_monitor,
-#         on_order_update_callback=handle_user_order,
-#         on_state_change_callback=handle_uhs_state
-#         # ... other callbacks for account, position, user_trade
-#     )
-#     user_stream.start()
-#     # ... keep alive, then user_stream.stop() ...
+# Define callbacks
+def my_market_quote_handler(quote_data: dict): # Payload is a dict
+    logger.info(f"Market Quote: {quote_data}")
 
-Token Refresh for Streams
+def my_market_state_handler(state_name: str): # state_name is e.g., "CONNECTED"
+    logger.info(f"Market Stream State: {state_name}")
 
-Both DataStream and UserHubStream now accept an APIClient instance in their constructor.
+MARKET_CONTRACT_ID = "CON.F.US.NQ.M25" # Example
 
-They use an internal accessTokenFactory when building the SignalR connection. This factory will fetch api_client.current_token to get a fresh token for new connection attempts (including reconnections after drops).
+try:
+    market_stream = DataStream(
+        api_client=api_client,
+        contract_id_to_subscribe=MARKET_CONTRACT_ID,
+        on_quote_callback=my_market_quote_handler,
+        on_state_change_callback=my_market_state_handler
+        # on_trade_callback=..., on_depth_callback=..., on_error_callback=...
+    )
+    if market_stream.start():
+        logger.info(f"Market stream started for {MARKET_CONTRACT_ID}. Status: {market_stream.connection_status.name}")
+        # Keep alive, e.g., time.sleep(60) or run in a loop
+        # In a long-running app, periodically check and call market_stream.update_token(api_client.current_token)
+    else:
+        logger.error(f"Failed to start market stream. Status: {market_stream.connection_status.name}")
+
+    # time.sleep(60) # Example keep-alive
+    # market_stream.stop()
+
+except Exception as e:
+    logger.error(f"Error with DataStream: {e}", exc_info=True)
+
+Example: UserHubStream (User Data)
+
+from tsxapipy import UserHubStream # Assuming api_client is initialized
+
+# Define callbacks
+def my_user_order_handler(order_data: dict): # Payload is a dict
+    logger.info(f"User Order Update: {order_data}")
+
+def my_user_state_handler(state_name: str):
+    logger.info(f"User Stream State: {state_name}")
+
+ACCOUNT_ID_TO_MONITOR = 12345 # Replace with your actual account ID
+
+try:
+    user_stream = UserHubStream(
+        api_client=api_client,
+        account_id_to_watch=ACCOUNT_ID_TO_MONITOR,
+        on_order_update=my_user_order_handler,
+        on_state_change_callback=my_user_state_handler
+        # on_account_update=..., on_position_update=..., on_user_trade_update=..., on_error_callback=...
+    )
+    if user_stream.start():
+        logger.info(f"User stream started for account {ACCOUNT_ID_TO_MONITOR}. Status: {user_stream.connection_status.name}")
+        # Keep alive
+    else:
+        logger.error(f"Failed to start user stream. Status: {user_stream.connection_status.name}")
 
-The update_token(new_token) method still exists on stream classes. It can be called by the application to force the stream to stop, reconfigure its connection URL with the new_token, and restart. This is useful if the application knows APIClient has a new token and wants to proactively update the stream, rather than waiting for the stream's next natural reconnection attempt.
+    # time.sleep(60)
+    # user_stream.stop()
 
-3.4. Historical Data (historical/)
-HistoricalDataUpdater
+except Exception as e:
+    logger.error(f"Error with UserHubStream: {e}", exc_info=True)
 
-The tsxapipy.historical.HistoricalDataUpdater class is responsible for:
+4. OrderPlacer - Simplified Order Management
 
-Fetching historical bar data for specified instruments.
+tsxapipy.trading.order_handler.OrderPlacer provides a convenient way to place and manage orders. It uses the APIClient internally and works with Pydantic models for request/response.
 
-Storing data in Parquet format.
+from tsxapipy.trading import OrderPlacer # Assuming api_client and ACCOUNT_ID_TO_MONITOR initialized
 
-Intelligently filling gaps in the data.
+try:
+    order_placer = OrderPlacer(
+        api_client=api_client,
+        account_id=ACCOUNT_ID_TO_MONITOR,
+        default_contract_id=MARKET_CONTRACT_ID # Optional default
+    )
 
-Requires an APIClient instance. (Changelog v0.2.0)
+    # Example: Place a market order
+    buy_order_id: Optional[int] = order_placer.place_market_order(side="BUY", size=1)
+    if buy_order_id:
+        logger.info(f"Market BUY order submitted, API Order ID: {buy_order_id}")
+        # Further logic to track order status via UserHubStream or polling get_order_details
+    else:
+        logger.error("Failed to place market BUY order.")
 
-# from tsxapipy.historical import HistoricalDataUpdater
-# # ... (api_client initialized) ...
+except APIError as e:
+    logger.error(f"API Error with OrderPlacer: {e}")
 
-# updater = HistoricalDataUpdater(
-#     api_client=api_client,
-#     symbol_root="NQ",
-#     main_parquet_file="data/historical_data/nq_1min.parquet", # Adjusted path
-#     temp_file_suffix="_update_temp",
-#     api_bar_unit=2, # Minute
-#     api_bar_unit_number=1, # 1-minute bars
-#     fetch_days_if_new=90
-# )
-# updater.update_data()
+5. HistoricalDataUpdater - Managing Historical Data
 
-Parquet Handling
+tsxapipy.historical.updater.HistoricalDataUpdater fetches and stores historical bar data in Parquet files, handling contract rolls and gap filling.
 
-Modules like historical.parquet_handler provide functions (get_last_timestamp_from_parquet, append_bars_to_parquet) for efficient I/O with Parquet files using pandas and pyarrow.
+from tsxapipy.historical import HistoricalDataUpdater # Assuming api_client initialized
 
-Gap Detection
+SYMBOL_ROOT = "NQ"
+MAIN_PARQUET_FILE = f"data/{SYMBOL_ROOT.lower()}_1min_data.parquet" # Ensure 'data' dir exists
 
-historical.gap_detector.find_missing_trading_days helps identify missing periods in downloaded data.
+try:
+    updater = HistoricalDataUpdater(
+        api_client=api_client,
+        symbol_root=SYMBOL_ROOT,
+        main_parquet_file=MAIN_PARQUET_FILE,
+        temp_file_suffix="_update_temp",
+        api_bar_unit=2, # Minute
+        api_bar_unit_number=1, # 1-minute bars
+        fetch_days_if_new=90
+    )
+    logger.info(f"Updating historical data for {SYMBOL_ROOT}...")
+    updater.update_data()
+    logger.info(f"Historical data update complete for {SYMBOL_ROOT}.")
 
-3.5. Trading Utilities (trading/)
-OrderPlacer
+except APIError as e:
+    logger.error(f"API Error during historical data update: {e}")
+except Exception as e:
+    logger.error(f"Unexpected error during historical update: {e}", exc_info=True)
 
-The tsxapipy.trading.OrderPlacer class simplifies order operations.
+6. Data Processing Pipeline (DataManager & LiveCandleAggregator)
 
-Uses an APIClient instance. (Changelog v0.2.0)
+tsxapipy.pipeline.LiveCandleAggregator processes raw trades from DataStream into candles (as pd.Series). tsxapipy.pipeline.DataManager orchestrates this, along with APIClient and DataStream, to provide multiple timeframes of candle data (as pd.DataFrame) suitable for applications.
 
-Provides methods like place_market_order, place_limit_order, cancel_order, modify_order.
+from tsxapipy.pipeline import DataManager # Assuming api_client initialized if using load_initial_history
 
-Includes get_order_details for polling order status.
+# DataManager handles APIClient, DataStream, and LiveCandleAggregators internally
+# when initialized with a contract_id.
 
-# from tsxapipy.trading import OrderPlacer
-# # ... (api_client initialized, and default_account_id / default_contract_id are known) ...
-# # account_id = int(api_client.config.default_account_id_to_watch)
-# # contract_id = api_client.config.default_contract_id
+# For application use (e.g., a charting app):
+# 1. Initialize DataManager:
+#    my_data_manager = DataManager()
+#    my_data_manager.initialize_components(contract_id="CON.F.US.NQ.M25")
 
-# order_placer = OrderPlacer(
-#     api_client=api_client,
-#     account_id=account_id,
-#     default_contract_id=contract_id
-# )
+# 2. Load initial history (optional, but good for charting):
+#    my_data_manager.load_initial_history(num_candles_to_load=200)
 
-# # Example: Place a market order
-# order_id = order_placer.place_market_order(side="BUY", size=1)
-# if order_id:
-#     logging.info(f"Market buy order placed, ID: {order_id}")
-# else:
-#     logging.error("Failed to place market buy order.")
+# 3. Start streaming:
+#    my_data_manager.start_streaming()
 
-Order Types & Sides
+# 4. Get data for a specific timeframe (e.g., 5-minute candles = 300 seconds):
+#    candles_df_5min = my_data_manager.get_chart_data(timeframe_seconds=300)
+#    if not candles_df_5min.empty:
+#        logger.info(f"5-min Candles (latest 2):\n{candles_df_5min.tail(2)}")
 
-Constants are defined in trading.order_handler (e.g., ORDER_TYPES_MAP, ORDER_SIDES_MAP) to map user-friendly strings to API integer codes.
+# 5. Periodically update stream token:
+#    my_data_manager.update_stream_token_if_needed()
 
-ORDER_TYPES_MAP: {"LIMIT": 1, "MARKET": 2, "STOP": 3, ...}
+# 6. Stop streaming when done:
+#    my_data_manager.stop_streaming()
 
-ORDER_SIDES_MAP: {"BUY": 0, "SELL": 1}
+Pydantic Schemas (tsxapipy.api.schemas)
 
-Order Statuses
+All API request and response data structures are defined as Pydantic models in tsxapipy.api.schemas. This ensures type safety and clear data contracts.
 
-Constants like ORDER_STATUS_WORKING, ORDER_STATUS_FILLED etc., are defined in trading.order_handler. (Changelog v0.2.0 notes these require API verification).
+Key models include:
 
-Technical Indicators
+api_schemas.AuthLoginKeyRequest, api_schemas.AuthResponse
 
-Basic indicators like simple_moving_average and exponential_moving_average are available in trading.indicators.
+api_schemas.Account, api_schemas.AccountSearchResponse
 
-Trading Logic
+api_schemas.Contract, api_schemas.ContractSearchResponse
 
-Example decision logic (e.g., decide_trade based on SMA crossover) is in trading.logic.
+api_schemas.BarData, api_schemas.HistoricalBarsResponse
 
-3.6. Contract Utilities (api/contract_utils.py)
+api_schemas.OrderBase (and specific request types like PlaceMarketOrderRequest, PlaceLimitOrderRequest)
 
-The get_futures_contract_details function helps determine the active futures contract string ID and its potential numeric ID for a given symbol root and date. It now requires an APIClient instance. (Changelog v0.2.0)
+api_schemas.OrderPlacementResponse, api_schemas.OrderDetails, api_schemas.OrderSearchResponse
 
-3.7. Error Handling & Custom Exceptions (api/exceptions.py)
+api_schemas.Position, api_schemas.SearchOpenPositionsResponse
 
-The library defines custom exceptions for more specific error handling:
+api_schemas.Trade, api_schemas.TradeSearchResponse
 
-LibraryError (base for library-specific errors)
+Consult tsxapipy/api/schemas.py for the complete list and detailed field definitions.
 
-ConfigurationError
+Error Handling
 
-APIError (base for API interaction errors)
+The library defines a hierarchy of custom exceptions in tsxapipy.api.exceptions. Key exceptions include:
 
-AuthenticationError
+LibraryError: Base for all library-specific errors.
 
-APITimeoutError
+ConfigurationError: For issues with .env or setup.
 
-APIHttpError (for HTTP status code errors)
+APIError: Base for errors related to API interactions.
 
-APIResponseError (for success:false in API JSON response)
+AuthenticationError: For login/token issues.
 
-More specific errors like ContractNotFoundError, InvalidParameterError, OrderNotFoundError, OrderRejectedError, MarketClosedError, RateLimitExceededError.
+APITimeoutError: For request timeouts.
 
-Always wrap library calls in try...except blocks.
+APIHttpError: For HTTP status code errors (4xx, 5xx).
 
-# try:
-#     # API call
-#     accounts = api_client.get_accounts()
-# except AuthenticationError as e:
-#     logging.error(f"Auth error: {e}")
-# except APIHttpError as e:
-#     logging.error(f"HTTP error {e.status_code}: {e}")
-# except APIResponseError as e:
-#     logging.error(f"API business logic error (Code {e.error_code}): {e}")
-# except APIError as e: # General API error
-#     logging.error(f"API error: {e}")
-# except ConfigurationError as e:
-#     logging.error(f"Config error: {e}")
-# except Exception as e:
-#     logging.error(f"Unexpected error: {e}")
+APIResponseError: For API success=false responses with error codes/messages.
 
-3.8. Configuration Management (config.py)
+APIResponseParsingError: Raised when API response fails Pydantic validation.
 
-Loads settings from a .env file at the project root.
+Specific mapped errors like ContractNotFoundError, InvalidParameterError, OrderNotFoundError, MarketClosedError.
 
-Defines URL sets for "LIVE" and "DEMO" environments, selectable via TRADING_ENVIRONMENT in .env.
+Always wrap tsxapipy calls in try...except blocks:
 
-Provides access to API_KEY, USERNAME, default CONTRACT_ID, ACCOUNT_ID_TO_WATCH, etc.
+try:
+    # ... tsxapipy calls ...
+    accounts = api_client.get_accounts()
+except APIResponseParsingError as e_parse:
+    logger.error(f"Failed to parse API response: {e_parse}. Raw: {e_parse.raw_response_text}")
+except APIError as e_api:
+    logger.error(f"An API error occurred: {e_api}")
+except ConfigurationError as e_conf:
+    logger.error(f"Configuration issue: {e_conf}")
+except LibraryError as e_lib: # Catch other library-specific errors
+    logger.error(f"A library error occurred: {e_lib}")
+except Exception as e_general:
+    logger.error(f"An unexpected error occurred: {e_general}", exc_info=True)
 
-Handles URL overrides via environment variables (e.g., API_BASE_URL_OVERRIDE_ENV).
+Key Known Points / TODOs (v0.5.0)
 
-Configuration logging is now handled within config.py itself, and logging.basicConfig() is no longer called from config.py.
+The following are areas identified for further review or verification:
 
-Critical configuration checks (API_KEY, USERNAME) are performed at import time in config.py.
+API_NUMERIC_ID_FIELD_HYPOTHESIS: The instrument_id field in api.schemas.Contract (corresponds to instrumentId from API contract search) is hypothesized to be the numeric ID suitable for history API calls. This needs live API verification across various futures contracts (e.g., NQ, ES, CL, GC) to confirm its consistent presence, integer type, and validity for /api/History/retrieveBars. The robustness of tsxapipy.api.contract_utils.get_futures_contract_details depends on this.
 
-4. HTTP API Endpoint Reference
+OrderBase.linked_order_id Alias: The Pydantic alias linkedOrderld (lowercase 'L' in "ld") for the linked_order_id field in api.schemas.OrderBase seems like a potential typo. It should be verified against the API documentation for the exact casing of the field expected by the API. If the API indeed expects linkedOrderld, the alias is correct but the API field name is unusual.
 
-This section details the API endpoints wrapped by APIClient methods, based on the OCR'd API documentation and library implementation.
-Note: The API URLs and behavior described here are based on the "gateway-api-demo.s2f.projectx.com" endpoint shown in OCR examples. The TRADING_ENVIRONMENT setting in your .env file will determine the actual base URL used by APIClient.
+Pydantic Model Refinements: A thorough review of Optional fields and Any type hints in api.schemas.py is recommended.
 
-4.1. Authentication Endpoints
-Login with API Key (/api/Auth/loginKey)
+Determine if fields marked Optional are truly optional from the API or only in specific request contexts.
 
-Method: POST
+Refine Any type hints (e.g., errorCode in api.schemas.BaseResponseModel) to more specific types like Union[str, int, None] if possible.
 
-URL: {API_BASE_URL}/api/Auth/loginKey
+Command-Line Interface (CLI) Scripts & Examples
 
-Description: Authenticates a user with their username and API key to obtain a session token.
+The scripts/ directory (at the project root) contains several ready-to-run CLI applications demonstrating library usage:
 
-Parameters (JSON Body):
+dump_accounts_cli.py: Fetches and displays account details.
 
-userName (string): User's username.
+fetch_historical_cli.py: Downloads historical bar data.
 
-apiKey (string): User's API key.
+market_data_tester_cli.py: Connects to Market Hub for live data.
 
-Response (Success):
+order_watcher_cli.py (or user_data_tester_cli.py): Connects to User Hub for user events.
 
-{
-  "token": "your_session_token_here",
-  "success": true,
-  "errorCode": 0,
-  "errorMessage": null
-}
+trading_bot_cli.py: An example trading bot.
 
-tsxapipy Usage:
+The examples/ directory (under src/) contains focused code snippets for specific functionalities (e.g., 01_authenticate_and_get_accounts.py, 11_handling_api_exceptions.py). These are excellent for understanding individual components. All examples have been updated for v0.5.0 Pydantic changes.
 
-Internally by tsxapipy.auth.authenticate().
+Development & Testing
 
-Internally by APIClient for re-authentication.
+Tests: Located in the tests/ directory.
 
-Accessible via static method APIClient._perform_initial_authentication(username, api_key, api_url_override).
-
-Login for Authorized Application (/api/Auth/loginApp)
-
-Method: POST
-
-URL: {API_BASE_URL}/api/Auth/loginApp
-
-Description: Authenticates an authorized application.
-
-Parameters (JSON Body):
-
-userName (string)
-
-password (string)
-
-appId (string)
-
-verifyKey (string)
-
-tsxapipy Usage:
-
-Static method: APIClient.initial_authenticate_app(...)
-
-Validate Session (/api/Auth/validate)
-
-Method: POST
-
-URL: {API_BASE_URL}/api/Auth/validate
-
-Description: Validates the current session token. May return a new token if revalidation occurred.
-
-Parameters (JSON Body): None required in the cURL example (empty body "{}" or -d ""). The token is sent via Authorization: Bearer <token> header.
-
-Response (Success - typical):
-
-{
-  "success": true,
-  "errorCode": 0,
-  "errorMessage": null,
-  "newToken": "potentially_new_token_or_null" // Field name hypothetical
-}
-
-tsxapipy Usage:
-
-Internally by APIClient._validate_current_token_internal() as part of its automatic token revalidation logic.
-
-4.2. Account Endpoints
-Search for Account (/api/Account/search)
-
-Method: POST
-
-URL: {API_BASE_URL}/api/Account/search
-
-Description: Searches for user accounts.
-
-Parameters (JSON Body):
-
-onlyActiveAccounts (boolean, required): Filter for only active accounts.
-
-Response (Success):
-
-{
-  "accounts": [
-    {
-      "id": 1,
-      "name": "TEST ACCOUNT 1",
-      "balance": 50000,
-      "canTrade": true,
-      "isVisible": true
-    }
-  ],
-  "success": true,
-  "errorCode": 0,
-  "errorMessage": null
-}
-
-tsxapipy Usage: api_client.get_accounts(only_active=True)
-
-4.3. Contract Endpoints
-Search for Contracts (/api/Contract/search)
-
-Method: POST
-
-URL: {API_BASE_URL}/api/Contract/search
-
-Description: Searches for contracts by text.
-
-Parameters (JSON Body):
-
-searchText (string, required): The name or symbol to search for (e.g., "NQ").
-
-live (boolean, required): Whether to search live/sim contracts.
-
-Response (Success):
-
-{
-  "contracts": [
-    {
-      "id": "CON.F.US.ENQ.H25",
-      "name": "ENQH25",
-      "description": "E-mini NASDAQ-100: March 2025",
-      "ticksize": 0.25,
-      "tickValue": 0.5, // Note: OCR shows 0.5 here, but 5 for searchById. Verify.
-      "activeContract": true
-    }
-  ],
-  "success": true,
-  "errorCode": 0,
-  "errorMessage": null
-}
-
-tsxapipy Usage: api_client.search_contracts(search_text="NQ", live=False)
-
-Search for Contract by ID (/api/Contract/searchById)
-
-Method: POST
-
-URL: {API_BASE_URL}/api/Contract/searchById
-
-Description: Searches for a specific contract by its ID.
-
-Parameters (JSON Body):
-
-contractId (string, required): The exact contract ID.
-
-Response (Success): (Similar to above, but usually a single contract in the list)
-
-{
-  "contracts": [
-    {
-      "id": "CON.F.US.ENQ.H25",
-      "name": "ENQH25",
-      "description": "E-mini NASDAQ-100: March 2025",
-      "ticksize": 0.25,
-      "tickValue": 5, // Note: OCR shows 5 here, but 0.5 for general search. Verify.
-      "activeContract": true
-    }
-  ],
-  "success": true,
-  "errorCode": 0,
-  "errorMessage": null
-}
-
-tsxapipy Usage: api_client.search_contract_by_id(contract_id="CON.F.US.ENQ.H25")
-
-4.4. History Endpoints
-Retrieve Bars (/api/History/retrieveBars)
-
-Method: POST
-
-URL: {API_BASE_URL}/api/History/retrieveBars
-
-Description: Retrieves historical bar data.
-
-Parameters (JSON Body):
-
-contractId (integer/string, required): The contract ID. Note: OCR docs show integer type, but examples often use string IDs. APIClient allows Any. HistoricalDataUpdater prefers int if resolved, else str.
-
-live (boolean, required): Use sim/live data subscription.
-
-startTime (string, required): Start timestamp (ISO 8601 format, e.g., "2024-12-31T20:00:00Z").
-
-endTime (string, required): End timestamp (ISO 8601 format).
-
-unit (integer, required): Aggregation unit (1=Second, 2=Minute, 3=Hour, 4=Day, 5=Week, 6=Month).
-
-unitNumber (integer, required): Number of units to aggregate (e.g., 1 for 1-minute, 5 for 5-minute).
-
-limit (integer, required): Maximum number of bars. APIClient caps this at MAX_BARS_PER_REQUEST (1000).
-
-includePartialBar (boolean, required): Include current forming bar.
-
-Response (Success):
-
-{
-  "bars": [
-    {"t": "2024-12-20T14:00:00+00:00", "o": 2205.1, "h": 2205.1, "l": 2181.15, "c": 2181.15, "v": 87},
-    {"t": "2024-12-20T13:00:00+00:00", "o": 2195.8, "h": 2198.1, "l": 2191.7, "c": 2192.0, "v": 536}
-  ],
-  "success": true,
-  "errorCode": 0,
-  "errorMessage": null
-}
-
-Note: API returns newest bars first. APIClient.get_historical_bars reverses this to oldest first.
-
-tsxapipy Usage: api_client.get_historical_bars(...)
-
-4.5. Order Endpoints
-Place an Order (/api/Order/place)
-
-Method: POST
-
-URL: {API_BASE_URL}/api/Order/place
-
-Description: Places a new order.
-
-Parameters (JSON Body):
-
-accountId (integer, required)
-
-contractId (string, required)
-
-type (integer, required): Order type (1=Limit, 2=Market, 3=Stop, 5=TrailingStop, 6=JoinBid, 7=JoinAsk).
-
-side (integer, required): Order side (0=Buy/Bid, 1=Sell/Ask).
-
-size (integer, required): Order quantity.
-
-limitPrice (decimal, optional, nullable): Limit price.
-
-stopPrice (decimal, optional, nullable): Stop price.
-
-trailPrice (decimal, optional, nullable): Trail price/offset.
-
-customTag (string, optional, nullable): Custom tag.
-
-linkedOrderId (integer, optional, nullable): Linked order ID. (Note: OCR shows linkedOrderld with lowercase L, D. APIClient uses linkedOrderId).
-
-Response (Success):
-
-{
-  "orderId": 9056, // Example
-  "success": true,
-  "errorCode": 0,
-  "errorMessage": null
-}
-
-tsxapipy Usage: api_client.place_order(order_details_dict) or via OrderPlacer methods.
-
-Cancel an Order (/api/Order/cancel)
-
-Method: POST
-
-URL: {API_BASE_URL}/api/Order/cancel
-
-Description: Cancels an open order.
-
-Parameters (JSON Body):
-
-accountId (integer, required)
-
-orderId (integer, required) (Note: OCR shows orderld. APIClient uses orderId).
-
-Response (Success):
-
-{
-  "success": true,
-  "errorCode": 0,
-  "errorMessage": null
-}
-
-tsxapipy Usage: api_client.cancel_order(account_id, order_id) or via OrderPlacer.cancel_order(order_id).
-
-Modify an Order (/api/Order/modify)
-
-Method: POST
-
-URL: {API_BASE_URL}/api/Order/modify
-
-Description: Modifies an open order.
-
-Parameters (JSON Body):
-
-accountId (integer, required)
-
-orderId (integer, required) (Note: OCR shows orderld. APIClient uses orderId).
-
-size (integer, optional): New size.
-
-limitPrice (decimal, optional, nullable): New limit price.
-
-stopPrice (decimal, optional, nullable): New stop price.
-
-trailPrice (decimal, optional, nullable): New trail price.
-
-Response (Success):
-
-{
-  "success": true,
-  "errorCode": 0,
-  "errorMessage": null
-}
-
-tsxapipy Usage: api_client.modify_order(modification_details_dict) or via OrderPlacer.modify_order(...).
-
-Search for Orders (/api/Order/search)
-
-Method: POST
-
-URL: {API_BASE_URL}/api/Order/search
-
-Description: Searches for orders within a time range.
-
-Parameters (JSON Body):
-
-accountId (integer, required)
-
-startTimestamp (string, required, ISO 8601)
-
-endTimestamp (string, optional, ISO 8601, nullable)
-
-Response (Success):
-
-{
-  "orders": [
-    {
-      "id": 26060, "accountId": 545, "contractId": "CON.F.US.EP.M25",
-      "creationTimestamp": "2025-04-14T17:49:10.142532+00:00",
-      "updateTimestamp": null, "status": 2, "type": 1, "side": 0,
-      "size": 1, "limitPrice": null, "stopPrice": null
-      // ... other fields like cumQuantity, avgPx, leavesQuantity may appear
-    }
-  ],
-  "success": true,
-  "errorCode": 0,
-  "errorMessage": null
-}
-
-tsxapipy Usage: api_client.search_orders(account_id, start_timestamp_iso, end_timestamp_iso=None)
-
-4.6. Position Endpoints
-Close Contract Position (/api/Position/closeContract)
-
-Method: POST
-
-URL: {API_BASE_URL}/api/Position/closeContract
-
-Description: Closes the entire open position for a contract.
-
-Parameters (JSON Body):
-
-accountId (integer, required)
-
-contractId (string, required)
-
-Response (Success): {"success": true, "errorCode": 0, "errorMessage": null}
-
-tsxapipy Usage: api_client.close_contract_position(account_id, contract_id)
-
-Partially Close Contract Position (/api/Position/partialCloseContract)
-
-Method: POST
-
-URL: {API_BASE_URL}/api/Position/partialCloseContract
-
-Description: Partially closes an open position.
-
-Parameters (JSON Body):
-
-accountId (integer, required)
-
-contractId (string, required)
-
-size (integer, required): Number of contracts to close.
-
-Response (Success): {"success": true, "errorCode": 0, "errorMessage": null}
-
-tsxapipy Usage: api_client.partial_close_contract_position(account_id, contract_id, size)
-
-Search for Open Positions (/api/Position/searchOpen)
-
-Method: POST
-
-URL: {API_BASE_URL}/api/Position/searchOpen
-
-Description: Retrieves currently open positions for an account.
-
-Parameters (JSON Body):
-
-accountId (integer, required)
-
-Response (Success):
-
-{
-  "positions": [
-    {
-      "user": 2934, "accountId": 536, "contractId": "CON.F.US.GMET.J25",
-      "creationTimestamp": "2025-04-21T19:52:32.175721+00:00",
-      "type": 1, "size": 1, "averagePrice": 1575.75
-    }
-  ],
-  "success": true,
-  "errorCode": 0,
-  "errorMessage": null
-}
-
-tsxapipy Usage: api_client.search_open_positions(account_id)
-
-4.7. Trade Endpoints
-Search for Trades (/api/Trade/search)
-
-Method: POST
-
-URL: {API_BASE_URL}/api/Trade/search
-
-Description: Searches for executed trades.
-
-Parameters (JSON Body):
-
-accountId (integer, required)
-
-startTimestamp (string, required, ISO 8601)
-
-endTimestamp (string, optional, ISO 8601, nullable)
-
-Response (Success):
-
-{
-  "trades": [
-    {
-      "id": 8604, "accountId": 203, "contractId": "CON.F.US.EP.H25",
-      "creationTimestamp": "2025-01-21T16:13:52.523203+00:00",
-      "price": 5054.25, "profitAndLoss": 50.0, "fees": 1.4,
-      "side": 1, "size": 1, "voided": false, "orderId": 14328 // OCR shows 'orderld'
-    }
-  ],
-  "success": true,
-  "errorCode": 0,
-  "errorMessage": null
-}
-
-tsxapipy Usage: api_client.search_trades(account_id, start_timestamp_iso, end_timestamp_iso=None)
-
-5. Real-Time API (SignalR) Reference
-
-Based on OCR'd "Real Time Data Overview" documentation.
-Note: The SignalR URLs and behavior described here are based on the "gateway-rtc-demo.s2f.projectx.com" endpoint shown in OCR examples. The TRADING_ENVIRONMENT setting in your .env file will determine the actual base URL used by tsxapipy stream classes.
-
-5.1. Connection URLs
-
-(From OCR page 24, Connection URLs section)
-
-API Endpoint (HTTP): https://api.topstepx.com (Live) / https://gateway-api-demo.s2f.projectx.com (Demo)
-
-User Hub (SignalR): https://rtc.topstepx.com/hubs/user (Live) / https://gateway-rtc-demo.s2f.projectx.com/hubs/user (Demo)
-
-Market Hub (SignalR): https://rtc.topstepx.com/hubs/market (Live) / https://gateway-rtc-demo.s2f.projectx.com/hubs/market (Demo)
-
-tsxapipy stream classes derive WebSocket URLs (e.g., wss://...) from these HTTP/HTTPS base URLs and append ?access_token=YOUR_JWT_TOKEN.
-
-5.2. What is SignalR?
-
-SignalR is a Microsoft framework for real-time web functionality, enabling bidirectional communication between clients and servers using transports like WebSockets. tsxapipy uses signalrcore library which typically uses WebSockets and supports skip_negotiation=True if the server allows, connecting directly via WebSocket.
-
-5.3. User Hub (/hubs/user)
-
-Provides real-time updates specific to the authenticated user (accounts, orders, positions).
-
-Connection Setup
-
-(Based on OCR page 25-26, User Hub example, adapted for tsxapipy.real_time.UserHubStream)
-The UserHubStream class handles connection setup. It requires an APIClient instance to obtain the JWT token via api_client.current_token.
-The connection URL is formed like: wss://{USER_HUB_BASE_URL}?access_token={JWT_TOKEN}.
-skipNegotiation: true is used by tsxapipy.
-
-Subscribing to Events
-
-After connection, invoke server-side methods:
-
-SubscribeAccounts: (No account ID parameter per OCR)
-
-SubscribeOrders, SELECTED_ACCOUNT_ID
-
-SubscribePositions, SELECTED_ACCOUNT_ID
-
-SubscribeTrades, SELECTED_ACCOUNT_ID (for user's own trade executions)
-UserHubStream sends these based on provided callbacks and account_id_to_watch.
-
-Unsubscribing from Events
-
-UnsubscribeAccounts, SELECTED_ACCOUNT_ID
-
-UnsubscribeOrders, SELECTED_ACCOUNT_ID
-
-UnsubscribePositions, SELECTED_ACCOUNT_ID
-
-UnsubscribeTrades, SELECTED_ACCOUNT_ID
-UserHubStream.stop() closes the connection; explicit unsubscription methods are not typically called by tsxapipy before stopping.
-
-Event Handlers (Callbacks)
-
-Listen for server-invoked client methods:
-
-GatewayUserAccount: For account updates.
-
-GatewayUserOrder: For order lifecycle events.
-
-GatewayUserPosition: For position changes.
-
-GatewayUserTrade: For user's trade executions.
-UserHubStream invokes user-provided Python callbacks for these.
-
-5.4. Market Hub (/hubs/market)
-
-Provides public market data (quotes, trades, depth).
-
-Connection Setup
-
-(Based on OCR page 27-28, Market Hub example, adapted for tsxapipy.real_time.DataStream)
-DataStream handles connection similarly to UserHubStream, using api_client.current_token.
-URL: wss://{MARKET_HUB_BASE_URL}?access_token={JWT_TOKEN}.
-
-Subscribing to Events
-
-SubscribeContractQuotes, CONTRACT_ID
-
-SubscribeContractTrades, CONTRACT_ID (This is for market trades, not user trades)
-
-SubscribeContractMarketDepth, CONTRACT_ID
-DataStream sends these based on provided callbacks and contract_id_to_subscribe.
-
-Unsubscribing from Events
-
-UnsubscribeContractQuotes, CONTRACT_ID
-
-UnsubscribeContractMarketDepth, CONTRACT_ID
-DataStream.stop() closes connection.
-
-Event Handlers (Callbacks)
-
-GatewayQuote: For best bid/ask updates.
-
-GatewayTrade: For market trade events.
-
-GatewayDepth: For depth of market (DOM) updates.
-DataStream invokes user-provided Python callbacks for these.
-
-6. CLI Scripts (scripts/)
-
-The scripts/ directory contains runnable Python applications demonstrating library features:
-
-dump_accounts_cli.py: Fetches and displays details of your trading accounts.
-
-fetch_historical_cli.py: Downloads and updates historical bar data into Parquet files.
-
-market_data_tester_cli.py: Connects to Market Hub to stream real-time quotes/trades for a contract.
-
-order_watcher_cli.py (now user_data_tester_cli.py per README): Connects to User Hub for real-time account, order, position, and trade updates.
-
-trading_bot_cli.py: Example trading bot with SMA crossover logic, order placement, and status tracking.
-
-Running Scripts:
-Navigate to the topstep_data_suite root directory. Ensure your virtual environment is activated and .env is configured.
-
-python scripts/<script_name.py> [arguments]
-# Example:
-# python scripts/fetch_historical_cli.py --symbol_root NQ --api_period 1min
-
-Use --help for each script's specific arguments.
-
-7. Project Structure
-
-(As per README.md)
-
-topstep_data_suite/
-├── src/
-│   └── tsxapipy/       # The core Python library
-│       ├── __init__.py
-│       ├── api/          # APIClient, contract utils, custom exceptions, error_mapper
-│       ├── auth.py       # Authentication logic
-│       ├── common/       # Shared utilities (e.g., time_utils)
-│       ├── config.py     # Configuration loading from .env
-│       ├── historical/   # HistoricalDataUpdater, Parquet I/O, gap_detector
-│       ├── real_time/    # DataStream (Market Hub), UserHubStream (User Hub)
-│       └── trading/      # Indicators, trade decision logic, OrderPlacer
-├── scripts/            # Runnable CLI applications
-├── tests/              # Unit and integration tests (e.g., conftest.py)
-│   ├── conftest.py
-│   ├── unit/
-│   └── integration/
-├── examples/           # Standalone examples using the library
-│   ├── test_error_codes/ # Scripts for testing specific API error code handling
-│   └── test_idempotency/ # Scripts for testing idempotency
-├── .env.example        # Example environment file
-├── requirements.txt    # Python dependencies
-├── README.md
-├── CHANGELOG.md
-└── LICENSE
-
-8. Development and Testing
-Running Tests
-
-Tests are located in tests/. Pytest is used.
-From the topstep_data_suite root directory:
+Running Tests: From the project root, use pytest:
 
 pytest
 
-tests/conftest.py includes a fixture to ensure src/ is in sys.path.
+Linters/Formatters: flake8 and black are recommended. mypy for type checking.
 
-Linters/Formatters
+Troubleshooting (Brief)
 
-Flake8 for linting.
+Configuration Issues: Most common issue. Double-check .env file for correct API_KEY, USERNAME, and TRADING_ENVIRONMENT. Ensure the .env file is at the project root where tsxapipy.config expects to find it.
 
-Black for code formatting.
+Authentication Failures: Verify credentials. Check for AuthenticationError.
 
-Mypy for static type checking (optional).
+API Errors: Check logs for specific APIError subclasses or messages. APIResponseParsingError often means the API returned data in an unexpected format; inspect the raw_response_text attribute of the exception.
 
-9. Contributing
+Network Issues: Ensure connectivity to TopStep API/Hub URLs.
 
-(Guidelines as per README.md - Fork, branch, code, test, document, PR).
+Logging: Enable DEBUG logging for more detailed output if troubleshooting.
 
-10. License
+Contributing
 
-This project is licensed under the Apache License 2.0. See the LICENSE file.
+Contributions are welcome! Please refer to CONTRIBUTING.md (if available) or open an issue to discuss your ideas. General guidelines:
+
+Fork the repository.
+
+Create a feature or bugfix branch.
+
+Write clean, PEP 8 compliant code with docstrings and type hints.
+
+Add unit tests for new functionality or bug fixes. Ensure all tests pass.
+
+Update this Wiki or other documentation if your changes affect usage.
+
+Format code with black and lint with flake8.
+
+Submit a Pull Request with a clear description of your changes.
+
+License
+
+This project is licensed under the Apache License 2.0. A copy of the license can be found in the LICENSE file in the root directory of this source tree.
+
